@@ -26,6 +26,16 @@
       "skills": [
         "./skills/skill-reviewer"
       ]
+    },
+    {
+      "name": "cad-skills",
+      "description": "CAD 建模工具集，包含 OpenSCAD 转 STEP、FreeCAD 碎面优化等技能",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/scad-to-step",
+        "./skills/freecad-cleanfaces"
+      ]
     }
   ]
 }

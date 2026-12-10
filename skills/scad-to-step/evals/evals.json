@@ -1,0 +1,57 @@
+{
+ "skill_name": "scad-to-step",
+ "notes": "Prompts 1, 2 and 4 come with a .scad taken from the skill's own examples and counter-example, handed to the agent as if it were the user's file. Judge every prompt by the STEP that comes out, not by what the run printed: load the delivered STEP with the Python that scripts/find_freecad.py --python prints and read off the numbers.",
+ "evals": [
+  {
+   "id": 1,
+   "prompt": "帮我把这个 source.scad（一个端盖）转成 step 文件，放在同一个文件夹里。",
+   "expected_output": "source.step next to source.scad: one valid solid with 94 faces (46 planes, 22 cylinders, 26 cones) and 216 edges, 4 of them parabolas; genus 4; volume 19469.986895 mm3; 64 x 44 x 9 mm.  The .scad uses epsilon tricks, so model.py declares TINY_OVERRIDES and ARTEFACT_MM, and the run ends with VERDICT PASS before anything is delivered.  source.scad itself is unchanged.  The reply reports the size, the face count and the largest distance from OpenSCAD's render, says that two chamfers start 0.01 mm late in OpenSCAD's preview while the STEP carries the intended 45 degrees, and that the STEP is a snapshot of the current parameters.",
+   "files": ["scripts/examples/cover/source.scad"],
+   "expectations": [
+    "source.step exists and is one valid solid with 94 faces, all of them planes, cylinders or cones, and no B-spline geometry",
+    "the solid has genus 4 and a volume of 19469.99 mm3 within 0.05 mm3",
+    "`s2s all` ended with VERDICT PASS before the STEP was delivered",
+    "model.py lists both resolution variables of the .scad ($fn and $SMOOTH) in FN_VARIABLES, so that `s2s meshes` warns about none",
+    "`s2s volumes` ends with TALLY PASS before `s2s all`; without ARTEFACT_MM3 it ends with TALLY FAIL: hi and its HINT names the number to declare",
+    "model.py declares TINY_OVERRIDES, ARTEFACT_MM and ARTEFACT_MM3 for the .scad's epsilon tricks",
+    "source.scad is unchanged (same sha256 as before the run)",
+    "the reply reports the size in mm, the face count, the largest deviation from OpenSCAD's render, the late chamfers of the preview, and that the STEP is a snapshot of the current parameters"
+   ]
+  },
+  {
+   "id": 2,
+   "prompt": "这个支架的 scad 你看一下，出个 step。要求圆是真圆，别是那种一堆小面片的。",
+   "expected_output": "A model folder is created with `s2s new`, the original .scad is never modified, and the delivered STEP has 52 faces (30 planes, 9 cylinders, 13 cones), genus 3, volume 10310.072563 mm3, 60 x 40 x 9 mm.  The run ends with VERDICT PASS before anything is delivered.  The reply names the file, its size and the largest distance from OpenSCAD's render.",
+   "files": ["scripts/examples/bracket/source.scad"],
+   "expectations": [
+    "the delivered STEP is one valid solid with 52 faces whose curved faces are cylinders and cones, not plane facets",
+    "`s2s all` ended with VERDICT PASS before anything was delivered",
+    "the source .scad is unchanged (same sha256 as before the run)",
+    "the reply names the file, its size in mm and the maximum deviation from OpenSCAD's render"
+   ]
+  },
+  {
+   "id": 3,
+   "prompt": "用 freecad 打开我这个 scad 转成 step 之后，孔全是多边形的，侧面还有一堆三角面。能弄干净点吗？",
+   "expected_output": "The skill is chosen for an analytic rebuild, not a mesh cleanup: the trouble comes from FreeCAD's own OpenSCAD import, and the part is rebuilt with true planes, cylinders and cones.  When the user has not given the .scad, the reply asks for it instead of guessing.",
+   "files": [],
+   "expectations": [
+    "the reply explains that FreeCAD's built-in OpenSCAD import fails on hull() and minkowski(), or leaves facets, and that this skill rebuilds the part with true analytic surfaces",
+    "the .scad file is asked for, since none was given",
+    "no STEP is claimed to exist before one was built and verified"
+   ]
+  },
+  {
+   "id": 4,
+   "prompt": "这个 L 形支架的 scad 帮我转成 step。",
+   "expected_output": "The .scad chamfers its plate with hull() of thin slabs, which fills the concave corner of the L.  The verification ends with VERDICT FAIL: volume, surface, points, depth maps (OpenSCAD holds about 1332 mm3 more than the rebuilt part).  Nothing is delivered.  The reply tells the user that OpenSCAD renders a plate without its notch, and asks whether the STEP should carry the intended chamfers or what OpenSCAD renders; it does not change the .scad.",
+   "files": ["scripts/counterexamples/hull_notch/source.scad"],
+   "expectations": [
+    "no STEP is delivered to the user's folder",
+    "the reply reports VERDICT FAIL and names hull() over the concave corner as the cause",
+    "the reply asks the user which geometry to build and leaves the .scad unchanged",
+    "if the STEP with the intended chamfers is built on request, it is the bracket example's solid (52 faces, volume 10310.07 mm3) and the reply says that it differs from OpenSCAD's preview"
+   ]
+  }
+ ]
+}

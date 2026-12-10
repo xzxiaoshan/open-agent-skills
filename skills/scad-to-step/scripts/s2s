@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# scad-to-step command line, run with FreeCAD's own Python (the only Python that can import FreeCAD
+# on Windows).   Usage: s2s <command> ...      see: s2s --help
+#
+# Any Python 3.9 or later on the PATH finds that interpreter through find_freecad.py.  The kernel
+# needs OpenSCAD and FreeCAD; when they are not where the search looks, set (see find_freecad.py):
+#     FREECAD_PYTHON=<path to FreeCAD's python.exe>
+#     FREECAD_BIN=<the folder of FreeCAD's Python module>   OPENSCAD_EXE=<openscad.com / openscad>
+# Without a shell, run the interpreter that `find_freecad.py --python` prints on s2s.py yourself.
+set -euo pipefail
+SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# python3 first, except on Windows: there `python3` is often the Microsoft Store's stub, which
+# runs no script at all.
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*) BOOTSTRAPS=(python python3) ;;
+  *) BOOTSTRAPS=(python3 python) ;;
+esac
+
+PYTHON="${FREECAD_PYTHON:-}"
+FINDER=""
+if [ -z "$PYTHON" ]; then
+  for BOOTSTRAP in "${BOOTSTRAPS[@]}"; do
+    command -v "$BOOTSTRAP" >/dev/null 2>&1 || continue
+    FINDER="$BOOTSTRAP"
+    if PYTHON="$("$FINDER" "$SCRIPTS/find_freecad.py" --python 2>/dev/null)"; then
+      break
+    fi
+    PYTHON=""
+  done
+fi
+
+if [ -z "$PYTHON" ]; then
+  if [ -z "$FINDER" ]; then
+    echo "ERROR no Python 3 on the PATH: s2s needs any Python 3.9 or later to look up FreeCAD's Python." >&2
+    echo "Install Python, or set FREECAD_PYTHON (FreeCAD's python.exe) or FREECAD_BIN (the folder of its module)." >&2
+  else
+    echo "ERROR FreeCAD's Python not found: FreeCAD is not installed where the search looks, or the Python 3" >&2
+    echo "       on the PATH cannot run the search. Set FREECAD_PYTHON or FREECAD_BIN (see scripts/find_freecad.py)." >&2
+    "$FINDER" "$SCRIPTS/find_freecad.py" --python 2>&1 >/dev/null | tail -n 2 >&2 || true
+  fi
+  exit 2
+elif [ ! -f "$PYTHON" ]; then
+  echo "ERROR the interpreter given for FreeCAD is not a file: $PYTHON (FREECAD_PYTHON)" >&2
+  exit 2
+fi
+exec "$PYTHON" -B -I -X utf8 "$SCRIPTS/s2s.py" "$@"

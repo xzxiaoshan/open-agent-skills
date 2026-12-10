@@ -1,0 +1,10 @@
+{
+ "name": "cover",
+ "source": {
+  "path": "source.scad",
+  "sha256": "c5edb0044e51229fc2ba401f17080ab1b82079cf1a2d80a5185c7e49e0931dd9",
+  "bytes": 19416,
+  "origin": "example written for this skill"
+ },
+ "created": "2026-12-08"
+}
