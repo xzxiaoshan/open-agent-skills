@@ -1,0 +1,16 @@
+{
+ "faces": 52,
+ "edges": 115,
+ "genus": 3,
+ "volume": 10310.072562587164,
+ "curve_kinds": {
+  "Circle": 31,
+  "Line": 84
+ },
+ "surface_kinds": {
+  "Cone": 13,
+  "Cylinder": 9,
+  "Plane": 30
+ },
+ "step_sha256_without_timestamp": "853076d4d8de74e9acfb1b10340a85180759c0c5f31cbfb9a13630c1530f0f34"
+}

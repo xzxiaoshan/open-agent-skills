@@ -1,0 +1,10 @@
+{
+ "name": "hull_notch",
+ "source": {
+  "path": "source.scad",
+  "sha256": "8db261526ed4baba5f73d99147c62eea72cf80a08790bc0535d06c4b360f9817",
+  "bytes": 8449,
+  "origin": "counter-example written for this skill (the bracket example, plate chamfered by hull())"
+ },
+ "created": "2026-12-08"
+}

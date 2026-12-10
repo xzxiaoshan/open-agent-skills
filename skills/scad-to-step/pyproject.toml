@@ -1,0 +1,33 @@
+# Code style and tests of the kernel in scripts/.  Python floor: 3.9 for scripts/find_freecad.py
+# and scripts/s2s, 3.10 for everything else (the kernel normally runs on FreeCAD's own Python).
+
+[tool.black]
+line-length = 120
+target-version = ["py310"]
+
+[tool.isort]
+profile = "black"
+line_length = 120
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+# UP009: the coding line at the top of every file is this project's house style, redundant or not
+ignore = ["UP009"]
+
+[tool.ruff.lint.per-file-ignores]
+# the model template keeps its imports for the model file it becomes
+"scripts/scad2step/templates/*" = ["F401"]
+
+[tool.pytest.ini_options]
+testpaths = ["scripts/tests"]
+# no .pytest_cache in the skill folder: it is distributed as it is
+addopts = "-p no:cacheprovider"
+markers = [
+    "unit: pure Python, needs numpy only",
+    "integration: runs the kernel through FreeCAD's Python and OpenSCAD",
+    "slow: an integration test that takes minutes (deselect with -m 'not slow')",
+]

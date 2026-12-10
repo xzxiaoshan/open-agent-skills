@@ -1,0 +1,10 @@
+{
+ "name": "bracket",
+ "source": {
+  "path": "source.scad",
+  "sha256": "79917bcf02c3da1d5f37752d537ab5c5b5ca94d4ba7d75f978ccb61918f240f9",
+  "bytes": 8817,
+  "origin": "example written for this skill"
+ },
+ "created": "2026-12-08"
+}
